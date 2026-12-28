@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Near-certain market edges</title>
+<meta name="claude:search" content="Research page on small, high-probability edges in Kalshi prediction markets, led by Rotten Tomatoes score markets. Shows charts of score drift, returns by hours to close, resting versus taking orders, and a working calculator for how many reviews flip a movie score. Black and white with a mint field.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--ink:light-dark(#0b0b0b,#f2f2f2);--mut:light-dark(#555,#aaa);--line:light-dark(#ddd,#333);--field:light-dark(#b8f5d0,#123524);--a:light-dark(#0b7a55,#1fa577);--b:light-dark(#d9480f,#e8612c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.n{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.08;margin:0}h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(25px,3.4vw,34px);margin-bottom:10px}h3{font-size:19px}
+p{max-width:68ch;margin:10px 0}.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1180px;margin:auto}.f{background:var(--field)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 44px;align-items:start}
+.n{font-size:clamp(56px,9vw,104px);margin:18px 0 0}.s{color:var(--mut);font-size:14px}.f .s{color:var(--ink)}
+svg{width:100%;height:330px;display:block}svg text{fill:var(--ink);font:13px Inter,sans-serif}svg .m{fill:var(--mut)}
+label{display:block;font-size:14px;font-weight:600}input{width:100%;height:44px;font:16px Inter,sans-serif;padding:0 10px;border:1.5px solid var(--ink);border-radius:4px;background:var(--bg);color:var(--ink)}input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.c{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin:18px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}.scroll{overflow-x:auto}
+.k i{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 6px 0 14px}.k i:first-child{margin-left:0}
+a{color:inherit}li{margin:8px 0;max-width:72ch}summary{cursor:pointer;padding:12px 0;font-weight:600}
+@media(max-width:600px){table{font-size:13px}td,th{padding-right:8px}}
+</style></head><body>
+<div class="band f"><div class="in g"><div><h1>Movie favorites are a gamble on Tuesday and close to settled by Sunday</h1>
+<p>Kalshi reads the Rotten Tomatoes score at 10 am ET Monday. In the last 24 hours, contracts first offered at 90 to 98¢ won far more often than their price implied.</p>
+<div class="n">98.6%</div><p><b>211 of 214 bets won</b> at an average ask of 94.4¢, across 101 movies. After fees that is +4.05% per dollar (95% range +2.2% to +5.6%).</p>
+<p class="s">Backtest on hourly quotes, not real fills. Break-even is about 94.8%.</p></div>
+<div><h3>How far the final score lands from the market's implied score</h3><p class="s">Points, by hours before close. About 100 movies, Jan to Dec 2026.</p><svg id="drift" role="img" aria-label="Score drift shrinks from a 90th percentile of 18 points at 144 hours to under 2 points at 12 hours"></svg></div></div></div>
+
+<div class="band"><div class="in"><h2>The same price is a bad bet early and a good one late</h2><p>Return per dollar, after fees, from buying any strike the first time its ask touched 90 to 98¢ in each window. Dots are the result; lines are the 95% range.</p><svg id="win" role="img" aria-label="Return by window"></svg>
+<div class="g"><p><b>The three losses.</b> The Mongoose "above 30" at 93¢ (scored 29), Resident Evil "above 95" at 92¢ (scored exactly 95), Onslaught "not above 55" at 97¢ (scored 56). Each missed by only one or two points.</p><p><b>The caution.</b> The first half of the movies had no losses (+5.35%). The second half had all three (+2.60%, range −1.4% to +5.8%). I also looked at several windows before picking this one, so expect the real edge to be smaller.</p></div></div></div>
+
+<div class="band f"><div class="in"><h2>Count the reviews, not the percentage</h2><p>Rotten Tomatoes shows a rounded score but also publishes the exact fresh and rotten counts. Werwulf showed 81% on 119 fresh and 28 rotten, really 80.95%. One more rotten review makes it 80%, and "above 80" loses.</p>
+<div class="c"><label>Fresh<input id="fr" type="number" min="0" value="119"></label><label>Rotten<input id="ro" type="number" min="0" value="28"></label><label>Market: above<input id="st" type="number" min="0" max="99" value="80"></label><label>New reviews expected<input id="nw" type="number" min="0" max="200" value="10"></label><label>Yes ask, ¢<input id="pr" type="number" min="1" max="99" value="60"></label></div>
+<div class="g"><div><div class="n" id="pp" style="margin:0"></div><p id="pt"></p></div><div><h3 id="ft"></h3><p id="ft2"></p><p class="s">Assumes each new review is fresh at the current rate, slightly pulled toward 50%, and that scores round half up. The unknown is how many reviews arrive. Counts and price default to Dec 26, 2026, 19:18 UTC.</p></div></div></div></div>
+
+<div class="band"><div class="in"><h2>Outside movies, the edge goes to people who wait</h2><p>From a random sample of Kalshi trades, Nov 9 to Dec 21, 2026: the return to whoever bought the 95 to 99¢ side. Resting a bid earned money. Hitting the ask did not.</p>
+<p class="k s"><i style="background:var(--a)"></i>Resting bid (maker)<i style="background:var(--b)"></i>Hit the ask (taker)</p><svg id="mk" style="height:400px" role="img" aria-label="Maker versus taker returns by category"></svg>
+<p>Weather and slow-news markets (politics, economics, entertainment and similar) had no losing maker fills in 330 events. That caps the likely loss rate near 0.9% per event, but it covers only six weeks, and their narrow ranges on the chart understate the risk because no loss has shown up yet. Not every resting bid fills.</p></div></div>
+
+<div class="band f"><div class="in"><h2>What I would trade, in order</h2><ol>
+<li><b>Sunday movie favorites.</b> From 10 am ET Sunday, look at strikes at 90 to 98¢ and buy only when the review count says several rotten (or fresh) reviews in a row are needed to flip it.</li>
+<li><b>One-review flips.</b> When a score sits on a rounding edge, the middle strikes are where exact counts tell you most. Higher variance, so keep it small.</li>
+<li><b>Resting bids at 95¢ and up</b> in weather and slow-news markets. Bid and wait; do not chase the ask.</li>
+<li><b>Kalshi against Polymarket.</b> Same movies, different wording. Kalshi "above 80" needs 81. Polymarket "at least 80" needs 80. The gap between them prices one exact score, and it is not free arbitrage.</li></ol></div></div>
+
+<div class="band"><div class="in"><h2>What looked good and then failed</h2><p>I re-tested the best-looking categories on a fresh random sample. The first three did not survive, and taking weather favorites stayed bad.</p><div class="scroll"><table><tr><th>Buying at 90 to 98¢</th><th>First sample</th><th>Fresh sample</th></tr><tr><td>Esports, taking</td><td>+5.1%</td><td>−1.4%</td></tr><tr><td>All 15-minute markets, taking</td><td>+2.4%</td><td>−2.1%</td></tr><tr><td>Challenger tennis, resting</td><td>+3.1%</td><td>−2.5%</td></tr><tr><td>Weather, taking</td><td>−0.8%</td><td>−4.0%</td></tr></table></div></div></div>
+
+<div class="band"><div class="in"><h2>Before you size up</h2><div class="g"><p><b>One loss erases about 18 wins.</b> At 94.4¢ you risk about 94.8¢ with the fee to make 5.2¢.</p><p><b>Strikes on one movie are one bet.</b> If the score drops, they fall together. Cap risk per movie, not per contract.</p><p><b>Untested:</b> real fills, order-book depth at the moment of the signal, and which critics have yet to review. The individual review feed requires a login.</p></div>
+<details open><summary>Sources and data</summary><ul class="s">
+<li>Kalshi public API: <a href="https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXRT&limit=100">KXRT markets</a>, their hourly candlesticks, and /markets/trades. 102 movies, 1,652 strikes; two random trade samples.</li>
+<li><a href="https://www.rottentomatoes.com/m/werwulf">Rotten Tomatoes, Werwulf</a>: fresh and rotten counts.</li>
+<li><a href="https://www.karlwhelan.com/Papers/Kalshi.pdf">Bürgi, Deng and Whelan, Makers and Takers</a>: contracts above 50¢ earn a small positive return, and makers beat takers. Read through search excerpts, not in full.</li>
+<li><a href="https://arxiv.org/abs/2610.13593">Favorite-longshot bias in Polymarket weather markets</a>: favorites are overpriced in the final 1 to 12 hours. Abstract only; a student-track paper.</li>
+<li><a href="https://github.com/yuvipaloozie/RT-pred-market-trading">RT-pred-market-trading</a>: another trader's simulated tests of fading early optimism; its README says no strategy has cleared its forward test.</li>
+<li><a href="https://help.kalshi.com/en/articles/13823837-weather-markets">Kalshi weather rules</a>; fee formula 0.07 × price × (1 − price) for takers, <a href="https://kalshi.com/docs/kalshi-fee-schedule.pdf">fee schedule</a>.</li></ul></details></div></div>
+<script>{
+const $=i=>document.getElementById(i);
+const D=[[144,4.2,18.3],[120,3.2,14.9],[96,1.9,7.3],[72,1.3,4.1],[48,.8,2.6],[24,.6,2],[12,.5,1.6]];
+const W=[["7 to 5 days",-1.08,-3.7,1.4],["5 to 4 days",-1.23,-3.5,.7],["4 to 3 days",-.87,-3.2,1.5],["3 to 2 days",1.69,-.1,3.4],["48 to 24 h",1.22,-1,3.3],["24 to 12 h",4.47,3,5.4],["12 to 6 h",4.18,1.8,5.6],["6 to 1 h",3.97,1.5,5.4]];
+const M=[["All",1.17,.69,1.57,-.31,-1.11,.43],["Sports",.92,.27,1.45,-.13,-1.31,.85],["Crypto",1.04,-.12,1.93,-.62,-2.15,.74],["Commodities",1.79,.07,2.98,.77,-.69,2.23],["Weather",2.40,2.17,2.64,-3,-7.3,.78],["Slow news",2.59,2.38,2.8,-.55,-3.24,1.6]];
+const f=v=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(1)+"%";
+function drift(){const s=$("drift"),w=s.clientWidth,h=330,x=i=>34+i*(w-90)/6,y=v=>h-34-v*(h-60)/19;
+let o=[0,5,10,15].map(v=>`<line x1="30" x2="${w-50}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ink)" stroke-opacity=".18"/><text x="0" y="${y(v)+4}">${v}</text>`).join("");
+[[2,"9 in 10 within"],[1,"Typical"]].forEach(([k,t])=>{o+=`<polyline fill="none" stroke="var(--ink)" stroke-width="${k==2?3:2}" ${k==1?'stroke-dasharray="5 4"':""} points="${D.map((d,i)=>x(i)+","+y(d[k])).join(" ")}"/>`;o+=D.map((d,i)=>`<circle cx="${x(i)}" cy="${y(d[k])}" r="5" fill="var(--ink)"><title>${d[0]} hours: ${t} ${d[k]} points</title></circle>`).join("")});
+o+=D.map((d,i)=>`<text x="${x(i)}" y="${h-10}" text-anchor="middle">${d[0]}h</text>`).join("")+`<text x="${x(0)+12}" y="${y(18.3)+2}">9 in 10 within 18.3</text><text x="${x(0)+4}" y="${y(4.2)-13}">Typical 4.2</text><text x="${x(6)}" y="${y(1.6)-14}" text-anchor="middle">1.6</text>`;s.innerHTML=o}
+function rows(id,data,lo,hi,pairs){const s=$(id),w=s.clientWidth,h=s.clientHeight,L=108,R=54,x=v=>L+(v-lo)*(w-L-R)/(hi-lo),st=(h-30)/data.length;
+let o="";for(let v=Math.ceil(lo/2)*2;v<=hi;v+=2)o+=`<line x1="${x(v)}" x2="${x(v)}" y1="0" y2="${h-26}" stroke="${v?"var(--line)":"var(--ink)"}"/><text class="m" x="${x(v)}" y="${h-8}" text-anchor="middle">${v}%</text>`;
+data.forEach((d,i)=>{const c=st*(i+.5);o+=`<text x="0" y="${c+4}">${d[0]}</text>`;(pairs?[[1,-11,"--a"],[4,11,"--b"]]:[[1,0,d[1]>0?"--a":"--b"]]).forEach(([k,dy,col])=>{const y=c+dy;o+=`<g><title>${d[0]}: ${f(d[k])} (${f(d[k+1])} to ${f(d[k+2])})</title><line x1="${x(d[k+1])}" x2="${x(d[k+2])}" y1="${y}" y2="${y}" stroke="var(${col})" stroke-width="2"/><circle cx="${x(d[k])}" cy="${y}" r="6" fill="var(${col})"/><rect x="${L}" y="${y-10}" width="${w-L}" height="20" fill="transparent"/></g><text x="${w}" y="${y+4}" text-anchor="end">${f(d[k])}</text>`})});s.innerHTML=o}
+const draw=()=>{drift();rows("win",W,-4,6);rows("mk",M,-8,3,1)};const ro=new ResizeObserver(draw);ro.observe($("win"));
+const r=(a,n)=>Math.floor(100*a/n+.5);
+function calc(){const [F,B,K,N,P]=["fr","ro","st","nw","pr"].map(i=>+$(i).value||0),T=F+B;if(!T||F<0||B<0||N<0||N>200){$("pp").textContent="–";$("pt").textContent="Enter review counts, with 0 to 200 new reviews.";$("ft").textContent=$("ft2").textContent="";return}
+const q=(F+2)/(T+4);let p=0,c=Math.pow(1-q,N);for(let j=0;j<=N;j++){if(r(F+j,T+N)>K)p+=c;c*=(N-j)/(j+1)*q/(1-q)}
+$("pp").textContent=(100*p).toFixed(0)+"%";const cost=P+7*P/100*(1-P/100);$("pt").textContent=`modeled chance of "above ${K}" with ${N} more reviews. Buying Yes at ${P}¢ needs ${cost.toFixed(1)}% to break even.`;
+const yes=r(F,T)>K;let a=1;while(a<5000&&(r(yes?F:F+a,T+a)>K)==yes)a++;$("ft").textContent=`Shows ${r(F,T)}%, really ${(100*F/T).toFixed(2)}%`;$("ft2").textContent=`Now settling ${yes?"Yes":"No"}. `+(a<5000?`${a} straight ${yes?"rotten":"fresh"} review${a>1?"s":""} would flip it.`:"No run of reviews flips it.")}
+["fr","ro","st","nw","pr"].forEach(i=>$(i).addEventListener("input",calc));calc()
+}</script>
+<script type="module">const h=self.claude?.hot,I=["fr","ro","st","nw","pr"],$=i=>document.getElementById(i);addEventListener("input",()=>h?.snapshot(()=>({v:I.map(i=>$(i).value)})));h?.ready(d=>{if(d.v){I.forEach((i,k)=>$(i).value=d.v[k]);$("fr").dispatchEvent(new Event("input",{bubbles:true}))}})</script>
+</body></html>
