@@ -1,3 +1,5 @@
 time,strategy,ticker,event,side,price,size_offered,fair,hours_left,fresh,rotten,result,pnl
 2027-01-01T17:36:50Z,model_edge,KXRT-PEN-12,KXRT-PEN,yes,0.89,17.0,0.9859,69.39,4,20,,
 2027-01-01T17:36:50Z,model_edge,KXRT-PEN-15,KXRT-PEN,yes,0.41,993.83,0.6563,69.39,4,20,,
+2027-01-02T14:40:45Z,model_edge,KXRT-PEN-17,KXRT-PEN,yes,0.75,547.29,0.87,48.32,6,25,,
+2027-01-02T14:40:45Z,model_edge,KXRT-PEN-20,KXRT-PEN,yes,0.24,21.0,0.3389,48.32,6,25,,
